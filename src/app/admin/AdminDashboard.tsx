@@ -26,6 +26,7 @@ import { BUSINESS_CONFIG } from "@/lib/data";
 
 export default function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState<boolean>(true);
   const [password, setPassword] = useState<string>("");
   const [loginError, setLoginError] = useState<string | null>(null);
 
@@ -37,15 +38,34 @@ export default function AdminDashboard() {
   const [activeNoteBookingId, setActiveNoteBookingId] = useState<string | null>(null);
   const [noteText, setNoteText] = useState<string>("");
 
+  // Check persisted session on mount so page refreshes don't log you out
+  useEffect(() => {
+    const saved = typeof window !== "undefined" ? sessionStorage.getItem("sandali_admin_auth") : null;
+    if (saved === "true") {
+      setIsAuthenticated(true);
+      fetchBookings();
+    }
+    setIsCheckingAuth(false);
+  }, []);
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // Default manager access code (can be customized via Supabase Auth)
     if (password === "sandali2026" || password === "admin") {
       setIsAuthenticated(true);
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("sandali_admin_auth", "true");
+      }
       setLoginError(null);
       fetchBookings();
     } else {
       setLoginError("Invalid manager passcode. Default development access code: sandali2026");
+    }
+  };
+
+  const handleSignOut = () => {
+    setIsAuthenticated(false);
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem("sandali_admin_auth");
     }
   };
 
@@ -113,6 +133,16 @@ export default function AdminDashboard() {
   const pendingCount = bookings.filter((b) => b.status === "pending").length;
   const confirmedCount = bookings.filter((b) => b.status === "confirmed").length;
   const completedCount = bookings.filter((b) => b.status === "completed").length;
+
+  if (isCheckingAuth) {
+    return (
+      <div className="min-h-screen bg-[#132a1e] flex items-center justify-center p-4">
+        <div className="text-[#dfb969] text-sm font-medium animate-pulse">
+          Opening Staff Portal...
+        </div>
+      </div>
+    );
+  }
 
   if (!isAuthenticated) {
     return (
@@ -203,7 +233,7 @@ export default function AdminDashboard() {
               <ExternalLink className="w-3 h-3" />
             </Link>
             <button
-              onClick={() => setIsAuthenticated(false)}
+              onClick={handleSignOut}
               className="inline-flex items-center gap-1.5 text-red-300 hover:text-red-200"
             >
               <LogOut className="w-3.5 h-3.5" />
