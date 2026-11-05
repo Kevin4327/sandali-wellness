@@ -27,9 +27,11 @@ const AVAILABLE_SLOTS = [
 
 export default function BookingClient() {
   const searchParams = useSearchParams();
-  const preselectedTreatmentId = searchParams.get("treatment") || TREATMENTS_DATA[0].id;
+  const treatmentParam = searchParams.get("treatment");
+  const preselectedTreatmentId = treatmentParam || TREATMENTS_DATA[0].id;
 
-  const [step, setStep] = useState<number>(1);
+  // If a treatment is explicitly passed in URL query, start directly at Step 2 (Date & Time)
+  const [step, setStep] = useState<number>(treatmentParam ? 2 : 1);
   const [selectedTreatmentId, setSelectedTreatmentId] = useState<string>(preselectedTreatmentId);
   const [appointmentDate, setAppointmentDate] = useState<string>(
     new Date(Date.now() + 86400000).toISOString().split("T")[0]
@@ -45,6 +47,15 @@ export default function BookingClient() {
   const [confirmedBookingRef, setConfirmedBookingRef] = useState<string | null>(null);
 
   const selectedTreatment = TREATMENTS_DATA.find((t) => t.id === selectedTreatmentId) || TREATMENTS_DATA[0];
+
+  const handleSelectTreatmentAndProceed = (treatmentId: string) => {
+    setSelectedTreatmentId(treatmentId);
+    setStep(2);
+    // Smooth scroll to top
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 100, behavior: "smooth" });
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,26 +105,72 @@ export default function BookingClient() {
           <div className="flex items-center justify-between max-w-xl mx-auto relative">
             <div className="absolute top-1/2 left-0 right-0 h-0.5 bg-stone-200 -z-10" />
             
-            <div className={`flex flex-col items-center gap-1.5 ${step >= 1 ? "text-[#132a1e]" : "text-stone-400"}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${step >= 1 ? "bg-[#132a1e] text-white" : "bg-stone-200 text-stone-600"}`}>
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className={`flex flex-col items-center gap-1.5 cursor-pointer group ${
+                step >= 1 ? "text-[#132a1e]" : "text-stone-400"
+              }`}
+            >
+              <div
+                className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                  step === 1
+                    ? "bg-[#132a1e] text-white ring-4 ring-[#c09443]/30"
+                    : step > 1
+                    ? "bg-[#5e7a57] text-white"
+                    : "bg-stone-200 text-stone-600"
+                }`}
+              >
                 1
               </div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider">Treatment</span>
-            </div>
+              <span className="text-[11px] font-semibold uppercase tracking-wider group-hover:underline">
+                1. Treatment
+              </span>
+            </button>
 
-            <div className={`flex flex-col items-center gap-1.5 ${step >= 2 ? "text-[#132a1e]" : "text-stone-400"}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${step >= 2 ? "bg-[#132a1e] text-white" : "bg-stone-200 text-stone-600"}`}>
+            <button
+              type="button"
+              onClick={() => setStep(2)}
+              className={`flex flex-col items-center gap-1.5 cursor-pointer group ${
+                step >= 2 ? "text-[#132a1e]" : "text-stone-400"
+              }`}
+            >
+              <div
+                className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                  step === 2
+                    ? "bg-[#132a1e] text-white ring-4 ring-[#c09443]/30"
+                    : step > 2
+                    ? "bg-[#5e7a57] text-white"
+                    : "bg-stone-200 text-stone-600"
+                }`}
+              >
                 2
               </div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider">Date & Time</span>
-            </div>
+              <span className="text-[11px] font-semibold uppercase tracking-wider group-hover:underline">
+                2. Date & Time
+              </span>
+            </button>
 
-            <div className={`flex flex-col items-center gap-1.5 ${step >= 3 ? "text-[#132a1e]" : "text-stone-400"}`}>
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${step >= 3 ? "bg-[#132a1e] text-white" : "bg-stone-200 text-stone-600"}`}>
+            <button
+              type="button"
+              onClick={() => setStep(3)}
+              className={`flex flex-col items-center gap-1.5 cursor-pointer group ${
+                step >= 3 ? "text-[#132a1e]" : "text-stone-400"
+              }`}
+            >
+              <div
+                className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                  step === 3
+                    ? "bg-[#132a1e] text-white ring-4 ring-[#c09443]/30"
+                    : "bg-stone-200 text-stone-600"
+                }`}
+              >
                 3
               </div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider">Your Details</span>
-            </div>
+              <span className="text-[11px] font-semibold uppercase tracking-wider group-hover:underline">
+                3. Your Details
+              </span>
+            </button>
           </div>
         </div>
       )}
@@ -126,62 +183,67 @@ export default function BookingClient() {
               Step 1: Select Your Treatment
             </h2>
             <p className="text-stone-600 text-sm mt-2">
-              Choose from our authentic therapies below. All sessions use traditional medicinal Ceylon herbal oils.
+              Click any treatment below to proceed immediately to date & time selection.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             {TREATMENTS_DATA.map((t) => {
               const isSelected = selectedTreatmentId === t.id;
               return (
                 <div
                   key={t.id}
-                  onClick={() => setSelectedTreatmentId(t.id)}
-                  className={`cursor-pointer rounded-2xl p-5 border-2 transition-all flex flex-col justify-between ${
+                  onClick={() => handleSelectTreatmentAndProceed(t.id)}
+                  className={`cursor-pointer rounded-2xl p-5 border-2 transition-all flex flex-col justify-between shadow-sm hover:shadow-md ${
                     isSelected
-                      ? "border-[#132a1e] bg-white shadow-md ring-2 ring-[#c09443]/30"
-                      : "border-stone-200 bg-white/70 hover:border-stone-300 hover:bg-white"
+                      ? "border-[#132a1e] bg-white ring-2 ring-[#c09443]/40"
+                      : "border-stone-200 bg-white hover:border-[#5e7a57]"
                   }`}
                 >
-                  <div className="flex gap-4">
-                    <img
-                      src={t.image_url}
-                      alt={t.name}
-                      className="w-20 h-20 rounded-xl object-cover shrink-0"
-                    />
-                    <div>
-                      <h3 className="font-serif font-bold text-base text-[#132a1e] leading-snug">
-                        {t.name}
-                      </h3>
-                      <p className="text-xs text-stone-500 line-clamp-2 mt-1">
-                        {t.short_description}
-                      </p>
+                  <div>
+                    <div className="flex gap-4 mb-3">
+                      <img
+                        src={t.image_url}
+                        alt={t.name}
+                        className="w-20 h-20 rounded-xl object-cover shrink-0"
+                      />
+                      <div>
+                        <h3 className="font-serif font-bold text-base text-[#132a1e] leading-snug">
+                          {t.name}
+                        </h3>
+                        <p className="text-xs text-stone-500 line-clamp-2 mt-1">
+                          {t.short_description}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs text-stone-600 py-2 border-y border-stone-100">
+                      <span className="flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-[#c09443]" />
+                        {formatDuration(t.duration_minutes)}
+                      </span>
+                      <span className="font-bold text-sm text-[#132a1e]">
+                        {formatPrice(t.price)}
+                      </span>
                     </div>
                   </div>
 
-                  <div className="pt-4 mt-3 border-t border-stone-100 flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-1 text-stone-500">
-                      <Clock className="w-3.5 h-3.5 text-[#c09443]" />
-                      {formatDuration(t.duration_minutes)}
-                    </span>
-                    <span className="font-bold text-sm text-[#132a1e]">
-                      {formatPrice(t.price)}
-                    </span>
+                  <div className="pt-3">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectTreatmentAndProceed(t.id);
+                      }}
+                      className="w-full inline-flex items-center justify-center gap-2 bg-[#132a1e] hover:bg-[#1e3f2d] text-white text-xs font-semibold py-2.5 rounded-xl transition-all shadow-sm active:scale-[0.98]"
+                    >
+                      <span>Select & Continue</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#dfb969]" />
+                    </button>
                   </div>
                 </div>
               );
             })}
-          </div>
-
-          <div className="pt-6 flex justify-end">
-            <button
-              type="button"
-              onClick={() => setStep(2)}
-              className="inline-flex items-center gap-2 bg-[#132a1e] hover:bg-[#1e3f2d] text-white text-sm font-semibold px-8 py-3.5 rounded-full transition-all shadow-md"
-            >
-              <span>Next: Date & Time</span>
-              <ArrowRight className="w-4 h-4 text-[#dfb969]" />
-            </button>
           </div>
         </div>
       )}
@@ -199,8 +261,30 @@ export default function BookingClient() {
           </div>
 
           <div className="bg-white p-6 sm:p-8 rounded-2xl border border-stone-200/90 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Date selection */}
+            {/* Date selection & Selected Treatment Card */}
             <div>
+              <div className="p-4 rounded-xl bg-[#f4ede4]/70 border border-stone-200 mb-6">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+                    Selected Treatment
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="text-xs text-[#5e7a57] hover:underline font-semibold"
+                  >
+                    Change Treatment
+                  </button>
+                </div>
+                <p className="font-serif font-bold text-base text-[#132a1e]">
+                  {selectedTreatment.name}
+                </p>
+                <div className="flex items-center justify-between text-xs text-stone-600 mt-2">
+                  <span>Duration: {formatDuration(selectedTreatment.duration_minutes)}</span>
+                  <span className="font-bold text-stone-900">{formatPrice(selectedTreatment.price)}</span>
+                </div>
+              </div>
+
               <label className="block text-xs uppercase font-semibold tracking-wider text-stone-700 mb-2">
                 Appointment Date
               </label>
@@ -214,26 +298,12 @@ export default function BookingClient() {
               <p className="text-xs text-stone-500 mt-2">
                 We accept reservations up to 60 days in advance.
               </p>
-
-              {/* Selected Summary Card */}
-              <div className="mt-6 p-4 rounded-xl bg-[#f4ede4]/60 border border-stone-200 space-y-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                  Selected Treatment
-                </span>
-                <p className="font-serif font-bold text-sm text-[#132a1e]">
-                  {selectedTreatment.name}
-                </p>
-                <div className="flex items-center justify-between text-xs text-stone-600">
-                  <span>Duration: {formatDuration(selectedTreatment.duration_minutes)}</span>
-                  <span className="font-semibold text-stone-900">{formatPrice(selectedTreatment.price)}</span>
-                </div>
-              </div>
             </div>
 
             {/* Time Slot Selection */}
             <div>
               <label className="block text-xs uppercase font-semibold tracking-wider text-stone-700 mb-2">
-                Available Time Slot
+                Available Time Slot: <span className="text-[#132a1e] font-bold">{selectedTime}</span>
               </label>
               <div className="grid grid-cols-3 gap-2 max-h-72 overflow-y-auto pr-1">
                 {AVAILABLE_SLOTS.map((slot) => {
@@ -245,8 +315,8 @@ export default function BookingClient() {
                       onClick={() => setSelectedTime(slot)}
                       className={`py-2.5 px-2 rounded-xl text-xs font-semibold transition-all border ${
                         isSelected
-                          ? "bg-[#132a1e] text-white border-[#132a1e] shadow-sm"
-                          : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100"
+                          ? "bg-[#132a1e] text-white border-[#132a1e] shadow-sm ring-2 ring-[#c09443]/30"
+                          : "bg-stone-50 text-stone-700 border-stone-200 hover:bg-stone-100 hover:border-stone-300"
                       }`}
                     >
                       {slot}
@@ -267,7 +337,7 @@ export default function BookingClient() {
               className="inline-flex items-center gap-2 text-stone-600 hover:text-stone-900 text-sm font-medium"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Back</span>
+              <span>← Back to Treatments</span>
             </button>
 
             <button
