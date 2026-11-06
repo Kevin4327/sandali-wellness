@@ -1,8 +1,16 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Phone, Mail, MapPin, Clock, ExternalLink } from "lucide-react";
 import { BUSINESS_CONFIG } from "@/lib/data";
 
 export default function Footer() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
+
   return (
     <footer className="bg-[#132a1e] text-[#f4ede4] pt-16 pb-12 border-t border-[#1e3f2d]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

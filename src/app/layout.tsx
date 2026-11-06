@@ -105,14 +105,19 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${playfair.variable} ${jakarta.variable}`}>
-      <head>
+    <html
+      lang="en"
+      className={`${playfair.variable} ${jakarta.variable}`}
+      suppressHydrationWarning
+    >
+      <body
+        className="min-h-screen flex flex-col bg-[#fcfaf7] text-[#22201e] selection:bg-[#5e7a57] selection:text-white"
+        suppressHydrationWarning
+      >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-      </head>
-      <body className="min-h-screen flex flex-col bg-[#fcfaf7] text-[#22201e] selection:bg-[#5e7a57] selection:text-white">
         <Navbar />
         <main className="flex-1">{children}</main>
         <WhatsAppFloating />
